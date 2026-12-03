@@ -33,16 +33,6 @@ under the License.
     <my.property>foo</my.property>
   </properties>
 
-  <dependencies>
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter</artifactId>
-      <version>@versions.junit@</version>
-      <type>jar</type>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
-  
   <build>
     <resources>
       <resource>
@@ -54,19 +44,6 @@ under the License.
       <plugin>
         <artifactId>maven-resources-plugin</artifactId>
         <version>@project.version@</version>
-      </plugin>
-      <plugin>
-        <artifactId>maven-surefire-plugin</artifactId>
-        <version>@version.maven-surefire-plugin@</version>
-        <configuration>
-          <systemProperties>
-            <!-- pass this system property through to the tests -->
-            <property>
-              <name>cli.param</name>
-              <value>${cli.param}</value>
-            </property>
-          </systemProperties>
-        </configuration>
       </plugin>
     </plugins>
   </build>
