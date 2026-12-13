@@ -38,8 +38,8 @@ package org.apache.maven.plugins.resources.stub;
  */
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -218,7 +218,7 @@ public class MavenProjectBuildStub extends MavenProjectBasicStub {
     private void populateFile(File file) throws IOException {
         Files.createDirectories(file.getParentFile().toPath());
         String data = dataMap.get(file.getName());
-        try (FileOutputStream outputStream = new FileOutputStream(file)) {
+        try (OutputStream outputStream = Files.newOutputStream(file.toPath())) {
             if (data != null) {
                 outputStream.write(data.getBytes());
             }
