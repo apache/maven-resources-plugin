@@ -94,8 +94,12 @@ class ResourcesMojoFilteringTest {
                 ResourcesMojoFilteringTest.class.getResource("/unit/" + name).toURI());
     }
 
+    private Path outputPath(String name) {
+        return Paths.get(project().getOutputDirectory()).resolve(name);
+    }
+
     private String output(String name) throws IOException {
-        return read(new File(project().getOutputDirectory(), name).toPath());
+        return read(outputPath(name));
     }
 
     static String read(Path path) throws IOException {
@@ -303,15 +307,13 @@ class ResourcesMojoFilteringTest {
 
         mojo.execute();
 
-        File classes = new File(project().getOutputDirectory());
         // the properties file is ISO-8859-1: read as UTF-8 it would be mangled
         assertArrayEquals(
                 Files.readAllBytes(fixture("MRESOURCES-171/test.properties")),
-                Files.readAllBytes(new File(classes, "test.properties").toPath()));
+                Files.readAllBytes(outputPath("test.properties")));
         // test.txt is UTF-8 and not a properties file, so it must come out byte for byte
         assertArrayEquals(
-                Files.readAllBytes(fixture("MRESOURCES-171/test.txt")),
-                Files.readAllBytes(new File(classes, "test.txt").toPath()));
+                Files.readAllBytes(fixture("MRESOURCES-171/test.txt")), Files.readAllBytes(outputPath("test.txt")));
     }
 
     @Test
@@ -371,12 +373,11 @@ class ResourcesMojoFilteringTest {
 
         mojo.execute();
 
-        File classes = new File(project().getOutputDirectory());
         // .gif is non-filtered by default, .img through the configuration
         for (String binary : Arrays.asList("happy_duke.gif", "duke-beerjpg.img")) {
             assertArrayEquals(
                     Files.readAllBytes(fixture("binaries-filtering/" + binary)),
-                    Files.readAllBytes(new File(classes, binary).toPath()),
+                    Files.readAllBytes(outputPath(binary)),
                     binary);
         }
         // the text file next to them is filtered, so the byte comparison above is not vacuous
@@ -440,8 +441,7 @@ class ResourcesMojoFilteringTest {
         mojo.execute();
 
         Properties filtered = new Properties();
-        try (InputStream in =
-                Files.newInputStream(new File(project().getOutputDirectory(), "filter.properties").toPath())) {
+        try (InputStream in = Files.newInputStream(outputPath("filter.properties"))) {
             filtered.load(in);
         }
         String basedir = project().getBasedir().getAbsolutePath();
@@ -475,8 +475,7 @@ class ResourcesMojoFilteringTest {
         mojo.execute();
 
         Properties props = new Properties();
-        try (Reader in = Files.newBufferedReader(
-                new File(project().getOutputDirectory(), "SomeResource.txt").toPath(), StandardCharsets.ISO_8859_1)) {
+        try (Reader in = Files.newBufferedReader(outputPath("SomeResource.txt"), StandardCharsets.ISO_8859_1)) {
             props.load(in);
         }
         // ${maven.build.timestamp} and @maven.build.timestamp@ are replaced by the plugin
